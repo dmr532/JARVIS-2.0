@@ -22,6 +22,26 @@ jobs:
           unzip JARVIS2_Samsung_Tablet_Build.zip
           cp -R JARVIS2_Samsung_Project/. .
 
+      - name: Fix Java and Kotlin versions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          marker = "    buildFeatures { compose = true }"
+          patch = """    compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          """
+          if marker not in s:
+              raise SystemExit("Gradle ayarı bulunamadı")
+          p.write_text(s.replace(marker, patch + marker, 1))
+          PY
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
